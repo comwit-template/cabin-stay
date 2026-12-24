@@ -2,18 +2,68 @@
 @import "tw-animate-css";
 @import "./comwit-tokens.css";
 
-/* Project theme: override comwit-tokens.css L0 values here, without editing components.
+/* 새벽의 오두막. 그을린 나무(숯색), 안개 낀 숲(회녹색), 옅은 흰색 세 가지만 쓴다.
+   화면은 맨 위의 어두운 방에서 시작해 아래로 갈수록 밝아진다.
+   아래 색을 바꾸면 사이트와 관리자 전체가 바뀐다. 전역 요소 규칙은 @layer base 안에 둔다. */
+:root {
+  --canvas: #eceeeb; /* 옅은 흰색 */
+  --canvas-raised: #f6f7f5;
+  --canvas-overlay: #f6f7f5;
+  --surface-subtle: #dfe3de;
+  --fill: #dfe3de;
+  --fill-strong: #ced5cf;
 
-   :root {
-     --brand: #0b68ba;         Buttons, links, focus, and selection
-     --brand-strong: #08528f;  Hover
-     --radius-scale: 0.6;     Scale all radii
-   }
+  --ink: #171a18;
+  --ink-soft: #3c443f;
+  --ink-muted: #58625b;
+  --ink-subtle: #7a857d;
 
-   Put global element rules (button, h1, etc.) in @layer base. Unlayered rules
-   override Tailwind utilities and silently alter press states, focus rings, and fonts. */
+  --line: #d0d6d0;
+  --line-strong: #a3aea6;
+
+  --destructive: #a23a2e;
+  --destructive-strong: #822b22;
+
+  --brand: #1a1d1b; /* 그을린 나무 */
+  --brand-strong: #2f3632;
+  --brand-ink: #171a18;
+  --brand-surface: #d6dcd6;
+
+  --char: #111312; /* 첫 화면 벽의 아래쪽 색 */
+  --char-soft: #29302c;
+  --char-ink: #eceeeb;
+  --char-muted: #a5b0a8;
+  --fog: #b7c2ba; /* 창밖의 안개 */
+
+  --display-font: "Mona Sans Variable", var(--font-sans);
+  --text-scale: 1;
+  --radius: 0px;
+  --card-radius: 0px;
+  --pill-radius: 0px;
+}
+
+/* 첫 화면은 가로로 넉넉하면 창 옆 벽에, 아니면 창 아래에 글을 놓는다. */
+@custom-variant wide (@media (min-aspect-ratio: 6/5));
+/* 낮은 휴대폰 화면. 첫 화면에서 이름과 날짜, 시각만 남긴다. */
+@custom-variant short (@media (max-aspect-ratio: 6/5) and (max-height: 620px));
+
+@theme inline {
+  /* 이름과 시각에 쓰는 넓고 가는 글씨 */
+  --font-display--font-variation-settings: "wdth" 125;
+  --color-char: var(--char);
+  --color-char-soft: var(--char-soft);
+  --color-char-ink: var(--char-ink);
+  --color-char-muted: var(--char-muted);
+  --color-fog: var(--fog);
+}
 
 @layer base {
+  /* 한글이 낱말 가운데에서 끊기지 않게 한다. */
+  body {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    font-variant-numeric: lining-nums;
+  }
   /* Always reserve the page scrollbar's space so layouts keep the same width whether or
      not the page scrolls. Dialog scroll locks (react-remove-scroll) add a margin equal to
      the scrollbar width; the gutter already holds that space, so cancel the margin.
@@ -23,5 +73,71 @@
   }
   html body[data-scroll-locked] {
     margin-right: 0 !important;
+  }
+}
+
+@layer utilities {
+  /* 화면 끝까지 넘기되 첫 장은 본문과 같은 선에서 시작한다. */
+  .bleed {
+    --edge: max(1.25rem, calc((100vw - 1360px) / 2 + 2.5rem));
+    padding-inline: var(--edge);
+    scroll-padding-inline: var(--edge);
+  }
+  /* 첫 화면. 사진을 오른쪽에 맞춰 꽉 채우고, 이름은 창의 위쪽 선에, 날짜는 창턱 선에 맞춘다.
+     --h 는 화면에 놓인 사진의 높이다. 숫자는 사진 속 창의 위쪽(18.8%)과 창턱(83.6%)이다. */
+  @media (min-aspect-ratio: 6/5) {
+    .window-wall {
+      container-type: size;
+    }
+    .window-wall > * {
+      --h: max(100cqh, calc(100cqw / var(--ratio)));
+    }
+    .window-wall > .wall {
+      position: absolute;
+      top: 50%;
+      right: 0;
+      width: auto;
+      height: var(--h);
+      aspect-ratio: var(--ratio);
+      translate: 0 -50%;
+    }
+    /* 창틀은 사진의 오른쪽 끝에서 44.8%까지다. 글은 본문의 왼쪽 선에서 창틀 앞까지만 쓴다. */
+    .window-wall > .wall-text {
+      --left: max(2.5rem, calc((100cqw - 1360px) / 2 + 2.5rem));
+      position: absolute;
+      left: var(--left);
+      width: min(28rem, calc(100cqw - 0.448 * var(--h) * var(--ratio) - var(--left) - 2.5rem));
+    }
+    .window-wall > .on-lintel {
+      top: calc(50cqh - 0.312 * var(--h));
+    }
+    .window-wall > .on-sill {
+      bottom: calc(50cqh - 0.336 * var(--h));
+    }
+  }
+  /* 창밖이 다음 철로 천천히 바뀐다. */
+  .view-in {
+    animation: view-in 1.4s ease-out both;
+  }
+  .name-in {
+    animation: view-in 1.6s 0.2s ease-out both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .view-in,
+    .name-in {
+      animation: none;
+    }
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes view-in {
+  from {
+    opacity: 0;
   }
 }

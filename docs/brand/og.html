@@ -1,0 +1,37 @@
+<!doctype html>
+<!-- 공유 이미지의 원본. 이름, 사진, 색을 고친 뒤 1200×630 화면으로 열어 찍어서 public/og.png 에 저장한다. -->
+<meta charset="utf-8" />
+<link rel="stylesheet" href="../../node_modules/@fontsource-variable/mona-sans/wdth.css" />
+<style>
+  @font-face {
+    font-family: Pretendard;
+    src: url("../../src/app/fonts/PretendardVariable.woff2");
+    font-weight: 45 920;
+  }
+  body {
+    width: 1200px;
+    height: 630px;
+    margin: 0;
+    overflow: hidden;
+    background: #111312 url("../../public/stay/window-winter.webp") right 0 top -8px / 1200px auto;
+    color: #eceeeb;
+  }
+  div {
+    position: absolute;
+    left: 72px;
+  }
+  /* 창의 위쪽 선에 이름을, 창턱의 선에 소개를 맞춘다. */
+  .name {
+    top: 119px;
+    font: 250 84px / 0.8 "Mona Sans Variable";
+    font-variation-settings: "wdth" 125;
+    letter-spacing: -0.035em;
+  }
+  .line {
+    bottom: 75px;
+    font: 300 25px / 1.55 Pretendard;
+    letter-spacing: -0.01em;
+  }
+</style>
+<div class="name">Dew Point</div>
+<div class="line">숲속 오두막 세 채<br />묵는 날의 해 뜨는 시각에 맞춰 걸어요</div>

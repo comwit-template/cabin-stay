@@ -12,6 +12,74 @@ You help non-developer users build a Comwit project through voice/chat.
 
 ---
 
+## Current state: sample forest cabins, database not connected
+
+- The tables, migrations and admin are ready. **The database and storage are not
+  connected yet**, and every room, price, place, phone number, account and taken night on
+  screen is a sample. Photos are AI-made (`docs/images.md`).
+- `src/lib/site-mode.ts` decides. Unless `NEXT_PUBLIC_SITE_MODE=live`,
+  `src/services/app/state/source.ts` reads `src/lib/sample-stay`, booking requests stay in
+  the visitor's browser, and the admin shows only how to open it.
+- Until then, change content in `src/lib/sample-stay/items.ts` and photos in `public/stay/`.
+  The shape and limits of all content live in `src/lib/stay/schema.ts`.
+- **Tell a new owner where they are.** When a conversation starts without a clear task, or
+  after the first request is done, say once in two short sentences that the site is
+  running on samples with no database or photo storage yet, and give this message to
+  copy and fill in:
+
+  > 이 사이트를 우리 숙소에 맞게 바꿔 줘.
+  >
+  > 숙소 이름:
+  > 오두막 수와 가격:
+  > 기준 인원과 최대 인원:
+  > 입실·퇴실 시간:
+  > 가까운 산책길과 걸리는 시간:
+  > 취소 기준:
+  > 전화번호와 주소:
+  > 원하는 색이나 분위기:
+  >
+  > 빈칸은 나한테 물어봐 줘. 견본으로 들어 있는 이름, 글, 사진, 객실을 이 정보에 맞게 전부 맞춰 줘. 다 되면 데이터베이스와 사진 저장소를 연결해 관리자에서 고칠 수 있게 하고, 실제로 예약을 받게 바꿔서 배포해 줘.
+
+  Do not repeat it in the same conversation, and skip it once `NEXT_PUBLIC_SITE_MODE=live`.
+- That message, filled in or not, means the whole `open-stay` skill: check what was given,
+  ask for the blanks once, fit the site to the stay, connect both resources, copy it with
+  `pnpm seed:stay`, prepare the admin, switch and publish.
+- "DB 연동해줘", "스토리지 연동해줘", or a request to take real bookings or edit rooms and
+  prices in the admin mean the same skill from its connect step, with the sample as it is.
+- **The morning after.** `src/lib/morning/` computes the sunrise, first light and the time to
+  leave for each walk from the chosen night, `stay.morning.latitude`/`longitude`, each walk's
+  `minutes` and `wait`. Every screen calls `morningAfter()` or `sunrises()`; never compute a
+  time in a screen and never fetch one. `tests/sunrise.test.ts` compares it with published
+  Korean times. The time is for a flat horizon, so keep the note that hills can hide the sun.
+- The first screen is one photo per season (`hero.windows`). The name lines up with the top of
+  the window and the date with the sill through the numbers in `.window-wall`
+  (`src/app/globals.css`). A new photo needs a dark empty left half (lower third on phones) and,
+  if its window sits elsewhere, new numbers there. The wall must be identical in all four.
+- `forest.images` are four seasons from one tripod, cut into strips by `page/home/forest.tsx`.
+- Do not promise fog, a clear sky or wildlife. When a trail is closed and where fire is allowed
+  are the owner's to decide: `morning.closed` and the 난로와 불 row in `house`.
+- `arrivalNights()` in `src/lib/booking/stay-rules.ts` decides what a calendar cell says, and
+  every calendar uses it. Do not compute it in a screen.
+
+### Booking rules to keep
+
+- Dates are Korean calendar strings (`'2026-12-24'`). Use `src/lib/booking/day.ts`; never
+  build one from a local `Date`, and never use a native date input.
+- `src/lib/booking/` decides price, availability, minimum nights and people for the screen,
+  the sample and the server alike. Change a rule there, once. The server never trusts a
+  price or a date sent by the browser.
+- Paid extras (`stay.extras`) are priced by `quote()`. The browser sends only their ids; the
+  server looks them up and counts again. The chosen lines are stored with the booking.
+- A booking or a block is saved in one batch with its rows in `resource_slots`, whose
+  primary key (resource, slot) stops double booking. Never check first and insert later,
+  and never write one without the other. Cancelling removes the slots.
+- The tables are not lodging-only: a resource is a room, a person or a seat, and `unit` is
+  `night` or `time`. Lodging-only content belongs in `resources.content` or `site_settings`.
+- Public calendar responses never contain a guest's name. Guests read a booking only with
+  its code and phone number. Only `requireAdmin()` APIs read the rest.
+
+---
+
 ## Development Flow
 
 1. **Screens first** with mock data; connect a DB only when the product needs real persistence.
@@ -24,14 +92,14 @@ You help non-developer users build a Comwit project through voice/chat.
    the API boundary, keeping the real state/query/action flow.
 
 <!-- comwit:resource database data -->
-- No database is connected. All data lives in `src/server/repository/_data/`
-  mock files; never hardcode data in pages.
-- When a feature needs persistence, connect it through MCP `setup_database`
-  and run its `nextSteps`, keeping implementation within the requested scope.
-  The full mock-to-database workflow is available through `/refactoring`
-  (Codex: `$refactoring`); run it only when the user explicitly invokes it.
-<!-- /comwit:resource -->
-
+- Data goes through `src/server/repository/` backed by the Drizzle client in
+  `src/server/db/`; never hardcode data in pages. Connect the database only through the
+  `open-stay` skill.
+- Every new query needs a matching index in `src/server/db/schema.ts`. Run
+  `pnpm drizzle-kit generate` after a schema change, summarize the SQL, and migrate only
+  after explicit approval (a request to connect through `open-stay` is one).
+- Something new on a public screen needs a field in `src/lib/stay/schema.ts`, the sample,
+  and an input in the admin, or it disappears when the site goes live.
 ---
 
 ## Tech Stack & Rules
@@ -64,6 +132,8 @@ You help non-developer users build a Comwit project through voice/chat.
 ### Checks
 
 - After every code change run `pnpm run validate` and fix all errors.
+- `pnpm test` checks booking rules, simultaneous requests, the sample, the copy to a temporary
+  local database and admin access.
 - Storybook checks are separate: `pnpm validate:storybook` / `pnpm build-storybook`.
   Missing or incomplete API mocks must never fail service `validate` or `build`.
 - Mutation testing runs only when the user explicitly asks for it — never as
