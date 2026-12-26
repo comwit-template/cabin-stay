@@ -11,8 +11,8 @@ export function PeopleStep({ room, people, onChange, offered, extras, onExtras }
   const picked = extras.map(({ id }) => id)
   return (
     <>
-      <h1 className={pageTitle}>몇 분이 오세요?</h1>
-      <p className="mt-2 text-body text-soft-foreground">{room.name} 오두막에는 {room.maxPeople}명까지 묵을 수 있어요. 아이도 한 명으로 세요.</p>
+      <h1 className={pageTitle}>투숙 인원</h1>
+      <p className="mt-2 text-body text-soft-foreground">{room.name} · 기준 {room.basePeople}명 / 최대 {room.maxPeople}명 (어린이 포함)</p>
       <div className="mt-8 flex items-center gap-6">
         <Button type="button" variant="outline" className="size-13 p-0" disabled={people <= 1} onClick={() => onChange(people - 1)} aria-label="한 명 줄이기">
           <MinusIcon className="size-5" />
@@ -22,10 +22,11 @@ export function PeopleStep({ room, people, onChange, offered, extras, onExtras }
           <PlusIcon className="size-5" />
         </Button>
       </div>
-      {extra ? <p className="mt-5 text-body text-soft-foreground">기준 {room.basePeople}명을 넘어 하룻밤에 {won(extra * room.extraPrice)}을 더해요.</p> : null}
+      {!extra && room.maxPeople > room.basePeople && room.extraPrice ? <p className="mt-5 text-body text-soft-foreground">추가 인원 1인 1박당 {won(room.extraPrice)}</p> : null}
+      {extra && room.extraPrice ? <p className="mt-5 text-body text-soft-foreground">추가 인원 {extra}명 · 1박당 {won(extra * room.extraPrice)}</p> : null}
       {offered.length ? (
         <section className="mt-14">
-          <h2 className="font-display text-[1.375rem]">더할 것이 있나요?</h2>
+          <h2 className="font-display text-[1.375rem]">추가 옵션</h2>
           <ul className="mt-4 divide-y divide-border border-y border-border">
             {offered.map(({ id, name, note, price, per }) => {
               const on = picked.includes(id)

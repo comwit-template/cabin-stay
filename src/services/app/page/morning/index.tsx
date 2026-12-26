@@ -11,14 +11,14 @@ export default function MorningWalks() {
   const stay = useStay((state) => ({ view: state.view.suspend() }))
   const [picked, setPicked] = useNightParam()
   const { stay: info, rooms = [] } = stay.view.data ?? {}
-  const { today, night, closed, reserveHref } = useNight(rooms, picked)
+  const { today, night, best, reserveHref } = useNight(rooms, picked)
   if (!info) return null
   const { walks, closed: closedNote } = info.morning
   const plans = night ? morningAfter(night, info).plans : []
   return (
     <>
       <MorningLine stay={info} today={today} night={night} onNight={setPicked} heading="h1">
-        <Button asChild className="mt-6 h-12 px-6"><Link href={reserveHref}>{closed ? '빈 밤 찾기' : '이 밤 예약하기'}</Link></Button>
+        <Button asChild className="mt-6 h-12 px-6"><Link href={reserveHref}>{best ? `${best.count}박 가능한 오두막 보기` : '예약 가능일 보기'}</Link></Button>
       </MorningLine>
       {walks.length ? (
         <section aria-label="산책길" className={cn(container, 'pb-24 sm:pb-40')}>
@@ -35,7 +35,7 @@ export default function MorningWalks() {
                     </div>
                     <p className="shrink-0 text-right">
                       <span className={cn(bigNumber, 'block text-[2.5rem] leading-[.9]', leave === undefined && 'invisible')}>{clock(leave ?? 0)}</span>
-                      <span className="mt-2 block text-[0.8125rem] text-muted-foreground">나설 시각</span>
+                      <span className="mt-2 block text-[0.8125rem] text-muted-foreground">출발 시각</span>
                     </p>
                   </div>
                   <p className="mt-4 max-w-md text-body leading-[1.85] text-soft-foreground">{walk.text}</p>

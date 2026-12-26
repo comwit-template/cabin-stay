@@ -24,13 +24,17 @@ export function Footer({ stay }: { stay: Stay }) {
           <p className="text-[2.25rem] leading-none sm:text-[3rem]"><Wordmark name={stay.name} /></p>
           <address className="mt-8 space-y-1.5 text-[0.8125rem] text-char-muted not-italic">
             {stay.nameKo ? <p>{stay.nameKo}</p> : null}
-            <p>{location.address}</p>
-            <p>
-              <a href={`tel:${contact.phone}`} className="text-char-ink tabular-nums underline-offset-4 hover:underline">{contact.phone}</a>
-              {contact.hours ? <span className="ml-3">{contact.hours}</span> : null}
-            </p>
-            {contact.email ? <p>{contact.email}</p> : null}
-            {facts.length ? <p>{facts.join(', ')}</p> : null}
+            {!sampleSite ? (
+              <>
+                <p>{location.address}</p>
+                <p>
+                  <a href={`tel:${contact.phone}`} className="text-char-ink tabular-nums underline-offset-4 hover:underline">{contact.phone}</a>
+                  {contact.hours ? <span className="ml-3">{contact.hours}</span> : null}
+                </p>
+                {contact.email ? <p>{contact.email}</p> : null}
+                {facts.length ? <p>{facts.join(', ')}</p> : null}
+              </>
+            ) : null}
           </address>
         </div>
         <nav aria-label="아래 메뉴" className="grid grid-cols-2 content-start gap-x-10 text-[0.8125rem]">
@@ -38,7 +42,6 @@ export function Footer({ stay }: { stay: Stay }) {
             <Link key={href} href={href} className="flex min-h-11 items-center underline-offset-4 hover:underline">{label}</Link>
           ))}
         </nav>
-        {sampleSite ? <p className="text-[0.8125rem] text-char-muted md:col-span-2">견본 사이트예요. 숙소와 연락처, 예약 현황은 가상이고 사진은 AI로 만들었어요.</p> : null}
       </div>
     </footer>
   )

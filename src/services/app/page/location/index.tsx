@@ -1,5 +1,6 @@
 'use client'
 
+import { sampleSite } from '@/lib/site-mode'
 import { useState } from 'react'
 import Link from 'next/link'
 import { CheckIcon, CopyIcon, ExternalLinkIcon, PhoneIcon } from '@comwit/ui/icons'
@@ -30,9 +31,11 @@ export default function Location() {
                   <Link href={location.mapUrl} prefetch={false} target="_blank" rel="noreferrer"><ExternalLinkIcon /> 지도에서 열기</Link>
                 </Button>
               ) : null}
-              <Button asChild variant="outline" className="h-12 px-5">
-                <a href={`tel:${contact.phone}`}><PhoneIcon /> 전화하기</a>
-              </Button>
+              {!sampleSite ? (
+                <Button asChild variant="outline" className="h-12 px-5">
+                  <a href={`tel:${contact.phone}`}><PhoneIcon /> 전화하기</a>
+                </Button>
+              ) : null}
             </p>
           </address>
         </div>

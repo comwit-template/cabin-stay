@@ -58,7 +58,7 @@ export const sampleBooking: BookingAPI = {
     if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? '입력한 내용을 확인해 주세요.')
     const { roomId, start, end, people, answers, extras: wanted, total, agreed: _agreed, ...guest } = parsed.data
     const room = rooms.find(({ id }) => id === roomId)
-    if (!room) throw new Error('지금은 예약을 받지 않는 오두막이에요.')
+    if (!room) throw new Error('현재 예약할 수 없는 오두막입니다.')
     const { today, rooms: all } = calendar()
     const nights = all[roomId]
     const problem = rangeProblem(room, nights, { start, end }, today) ?? peopleProblem(room, people)
@@ -66,9 +66,9 @@ export const sampleBooking: BookingAPI = {
     const read = readAnswers(questions, answers)
     if ('error' in read) throw new Error(read.error)
     const extras = pickExtras(stay.extras, wanted)
-    if (!extras) throw new Error('고른 더하기가 바뀌었어요. 다시 골라 주세요.')
+    if (!extras) throw new Error('선택한 옵션을 이용할 수 없습니다. 다시 선택해 주세요.')
     const price = quote(room, nights, { start, end }, people, extras)
-    if (price.total !== total) throw new Error('그 사이 가격이 바뀌었어요. 날짜를 다시 확인해 주세요.')
+    if (price.total !== total) throw new Error('요금이 변경됐습니다. 날짜와 금액을 다시 확인해 주세요.')
     const code = bookingCode()
     const booking: Booking = {
       ...guest,

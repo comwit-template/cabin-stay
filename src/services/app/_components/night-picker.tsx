@@ -15,18 +15,18 @@ const FAR = 365
 
 type Props = { place: Place; night: Day | null; today: Day | null; onChange(night: Day): void }
 
-/** 묵는 밤 고르기. 화살표로 하루씩 넘기고, 날짜를 누르면 달력이 나온다. */
+/** 입실일 고르기. 화살표로 하루씩 넘기고, 날짜를 누르면 달력이 나온다. */
 export function NightPicker(props: Props & { className?: string }) {
   const { night, today, onChange, className } = props
   const passed = night && today ? daysBetween(today, night) : 0
   const step = 'size-11 shrink-0 p-0 hover:bg-transparent hover:text-current hover:opacity-70'
   return (
     <div className={cn('-ml-3.5 flex items-center', className)}>
-      <Button type="button" variant="ghost" className={step} disabled={!night || passed <= 0} onClick={() => onChange(addDays(night!, -1))} aria-label="하루 앞 밤">
+      <Button type="button" variant="ghost" className={step} disabled={!night || passed <= 0} onClick={() => onChange(addDays(night!, -1))} aria-label="전날">
         <ChevronLeftIcon className="size-5" />
       </Button>
       <PickDay {...props} />
-      <Button type="button" variant="ghost" className={step} disabled={!night || passed >= FAR} onClick={() => onChange(addDays(night!, 1))} aria-label="하루 뒤 밤">
+      <Button type="button" variant="ghost" className={step} disabled={!night || passed >= FAR} onClick={() => onChange(addDays(night!, 1))} aria-label="다음 날">
         <ChevronRightIcon className="size-5" />
       </Button>
     </div>
@@ -52,18 +52,18 @@ function PickDay({ place, night, today, onChange }: Props) {
     <>
       <Popover open={open === 'wide'} onOpenChange={(on) => setOpen(on ? 'wide' : null)}>
         <PopoverTrigger asChild>
-          <Button type="button" variant="plain" size="none" disabled={!night} aria-label={`묵는 밤 ${label}, 달력 열기`} className={cn(look, 'max-md:hidden')}>{label}</Button>
+          <Button type="button" variant="plain" size="none" disabled={!night} aria-label={`입실일 ${label}, 달력 열기`} className={cn(look, 'max-md:hidden')}>{label}</Button>
         </PopoverTrigger>
         <PopoverContent align="start" collisionPadding={16} glassVariant="frosted" className="max-h-[calc(100dvh-7rem)] w-[24rem] overflow-y-auto bg-popover p-6">{calendar}</PopoverContent>
       </Popover>
       <BottomSheet open={open === 'phone'} onOpenChange={(on) => setOpen(on ? 'phone' : null)}>
         <BottomSheetTrigger asChild>
-          <Button type="button" variant="plain" size="none" disabled={!night} aria-label={`묵는 밤 ${label}, 달력 열기`} className={cn(look, 'md:hidden')}>{label}</Button>
+          <Button type="button" variant="plain" size="none" disabled={!night} aria-label={`입실일 ${label}, 달력 열기`} className={cn(look, 'md:hidden')}>{label}</Button>
         </BottomSheetTrigger>
         <BottomSheetContent glassVariant="frosted" className="bg-popover">
           <BottomSheetHeader>
-            <BottomSheetTitle className="font-display text-[1.25rem] font-normal">어느 밤에 묵으세요?</BottomSheetTitle>
-            <BottomSheetDescription className="sr-only">날짜 아래에 다음 날 해 뜨는 시각이 적혀 있어요.</BottomSheetDescription>
+            <BottomSheetTitle className="font-display text-[1.25rem] font-normal">입실일 선택</BottomSheetTitle>
+            <BottomSheetDescription className="sr-only">각 날짜 아래에는 다음 날 아침의 일출 시각이 표시됩니다.</BottomSheetDescription>
           </BottomSheetHeader>
           <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-6">{calendar}</div>
         </BottomSheetContent>
@@ -101,7 +101,7 @@ function NightCalendar({ place, night, today, onPick }: { place: Place; night: D
               size="none"
               disabled={off}
               aria-pressed={on}
-              aria-label={`${dayLabel(day)} 밤, 다음 날 해 뜨는 시각 ${sunrise}`}
+              aria-label={`${dayLabel(day)} 입실, 다음 날 일출 ${sunrise}`}
               onClick={() => onPick(day)}
               style={index === 0 ? { gridColumnStart: weekday(day) + 1 } : undefined}
               className={cn('flex h-14 flex-col items-center justify-center gap-0.5 active:scale-100', on ? 'bg-primary text-primary-foreground' : 'hover:bg-accent', focusRing)}
@@ -112,7 +112,7 @@ function NightCalendar({ place, night, today, onPick }: { place: Place; night: D
           )
         })}
       </div>
-      <p className="mt-4 text-[0.8125rem] text-muted-foreground">날짜 아래는 다음 날 해 뜨는 시각이에요.</p>
+      <p className="mt-4 text-[0.8125rem] text-muted-foreground">날짜 아래 숫자는 다음 날 일출 시각입니다.</p>
     </div>
   )
 }

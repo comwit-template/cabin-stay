@@ -14,8 +14,8 @@ export function RoomStep({ draft, nights, total }: { draft: Draft; nights: RoomC
   if (!start || !end) return null
   return (
     <>
-      <h1 className={pageTitle}>{free.length === total ? '모두 비어 있어요' : `${free.length}채가 비어 있어요`}</h1>
-      <p className="mt-2 mb-7 text-body text-soft-foreground">{dayLabel(start)}에 들어와 {dayLabel(end)}에 나가요.</p>
+      <h1 className={pageTitle}>{free.length === total ? '모든 오두막 예약 가능' : `${free.length}채 예약 가능`}</h1>
+      <p className="mt-2 mb-7 text-body text-soft-foreground">입실 {dayLabel(start)} · 퇴실 {dayLabel(end)}</p>
       <ul className="space-y-4">
         {free.map((room) => {
           const on = picked?.id === room.id
@@ -39,7 +39,7 @@ export function RoomStep({ draft, nights, total }: { draft: Draft; nights: RoomC
                     </span>
                   </span>
                   <span className="mt-1 text-label font-normal text-soft-foreground">{room.tagline}</span>
-                  <span className="mt-1 text-label font-normal text-muted-foreground">{room.view}, 최대 {room.maxPeople}명</span>
+                  <span className="mt-1 text-label font-normal text-muted-foreground">{room.view} · 기준 {room.basePeople}명 / 최대 {room.maxPeople}명</span>
                   <span className="mt-3 font-display text-[1.125rem] font-light">{won(price.total)}<span className="text-label font-normal text-muted-foreground"> / {price.nights}박</span></span>
                 </span>
               </Button>

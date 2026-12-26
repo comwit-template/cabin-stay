@@ -41,7 +41,7 @@ export const leaveAnswer = (extras: StayExtra[]): Booking['answers'] => {
   const last = extras.map(({ checkOut }) => checkOut).filter(Boolean).toSorted().at(-1)
   return last ? [{ label: LEAVE_AT, value: clockLabel(last) }] : []
 }
-export const EXTRA_PER = { stay: '한 번', night: '하룻밤', person: '한 분, 하룻밤' } as const
+export const EXTRA_PER = { stay: '예약당 1회', night: '1박당', person: '1인 1박당' } as const
 
 const LETTERS = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'
 /** 예약번호. 헷갈리는 0·O·1·I 를 뺀 여덟 글자. 32개라 치우침 없이 고른다. */

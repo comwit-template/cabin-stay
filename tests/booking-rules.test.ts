@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  addDays, addMonths, arrivalNights, bookableUntil, buildNights, canStart, canStay, daysFrom, formatPhone, isDay, kstToday,
+  addDays, addMonths, arrivalNights, arrivalOffers, bookableUntil, buildNights, canStart, canStay, daysFrom, formatPhone, isDay, kstToday,
   mergeNights, monthDays, peopleProblem, quote, rangeProblem, slotsOf, type Extra, type Night, type StayRule,
 } from '@/lib/booking'
 import { bookingCode, nightNote, readCode } from '@/lib/stay'
@@ -113,4 +113,14 @@ it('전화번호와 예약번호를 같은 모양으로 맞춘다', () => {
   const code = bookingCode()
   expect(code).toMatch(/^[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/)
   expect(readCode(` ${code.toLowerCase().replace('-', ' ')} `)).toBe(code)
+})
+
+it('첫 화면은 선택한 일정의 총액을 비교하고 최소 숙박을 채우지 못하는 객실은 제외한다', () => {
+  const two = { id: 'two', rule: { ...rule, minNights: 2 }, nights: nights('oo') }
+  const one = { id: 'one', rule, nights: [{ ...nights('o')[0], price: 230000 }] }
+  const blocked = { ...two, id: 'blocked', nights: nights('ox') }
+  expect(arrivalOffers([blocked, two, one], today, today).map(({ id, count, total }) => [id, count, total]))
+    .toEqual([['one', 1, 230000], ['two', 2, 200001]])
+  expect(arrivalOffers([two], today, today)[0].end).toBe(addDays(today, 2))
+  expect(arrivalOffers([blocked], today, today)).toEqual([])
 })

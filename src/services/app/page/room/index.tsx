@@ -2,7 +2,8 @@
 
 import { useParams } from 'next/navigation'
 import { useState } from 'react'
-import { container, Missing, type StayPick } from '@/services/app/_components'
+import { addDays, canStart } from '@/lib/booking'
+import { container, Missing, useNightParam, useNights, type StayPick } from '@/services/app/_components'
 import { useStay } from '@/services/app/state/stay'
 import { cn } from '@/lib/utils'
 import { Gallery } from './gallery'
@@ -14,11 +15,15 @@ import { RoomFacts } from './room-facts'
 export default function RoomDetail() {
   const { slug } = useParams<{ slug?: string }>()
   const stay = useStay((state) => ({ view: state.view.suspend() }))
-  const [pick, setPick] = useState<StayPick>({ start: null, end: null })
+  const [manual, setPick] = useState<StayPick | null>(null)
+  const [night] = useNightParam()
+  const { today, nights } = useNights(stay.view.data?.rooms ?? [])
   if (!stay.view.data || !slug) return null
   const { rooms, stay: info } = stay.view.data
   const room = rooms.find((item) => item.slug === slug)
   if (!room) return <Missing title="찾는 오두막이 없어요" href="/rooms" label="오두막 보기" />
+  const available = night && today && nights && canStart(nights.filter(({ id }) => id === room.id), night, today)
+  const pick = manual ?? (available ? { start: night, end: addDays(night, room.minNights) } : { start: null, end: null })
   return (
     <>
       <Gallery room={room} />

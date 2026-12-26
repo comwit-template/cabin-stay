@@ -16,7 +16,7 @@ export function OtherRooms({ rooms }: { rooms: Room[] }) {
             <Link href={`/rooms/${room.slug}`} className="group block">
               <Photo image={room.photos[0]} alt={`숲속의 ${room.name} 오두막`} sizes="(min-width: 640px) 544px, 78vw" className="aspect-[3/2] w-full" />
               <span className="mt-4 block font-display text-[1.25rem] underline-offset-[6px] group-hover:underline">{room.name}</span>
-              <span className="mt-1 block text-[0.8125rem] text-muted-foreground">{won(room.fromPrice)}부터</span>
+              <span className="mt-1 block text-[0.8125rem] text-muted-foreground">1박 {won(room.fromPrice)}부터</span>
             </Link>
           </li>
         ))}

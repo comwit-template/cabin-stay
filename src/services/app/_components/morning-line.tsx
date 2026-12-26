@@ -40,7 +40,7 @@ export function MorningLine({ stay, night, today, onNight, heading: Heading = 'h
         <div className={cn(container, 'grid gap-x-20 pt-16 sm:pt-28 lg:grid-cols-[minmax(0,1fr)_minmax(0,25rem)] xl:gap-x-32')}>
           <div>
             <Heading className={sectionTitle}>{morning.title}</Heading>
-            <p className="mt-5 text-[0.8125rem] text-char-muted">묵는 밤</p>
+            <p className="mt-5 text-[0.8125rem] text-char-muted">입실일</p>
             <NightPicker place={morning} night={night} today={today} onChange={onNight} />
             <ol className="relative mt-10 sm:mt-14">
               {/* 밤에서 해 뜰 때까지 이어지는 줄 */}
@@ -52,7 +52,7 @@ export function MorningLine({ stay, night, today, onNight, heading: Heading = 'h
                     <WalkRow plan={plan} night={night} hidden={hidden} on={plan === shown} onSee={() => setSeen(plan.walk.name)} />
                   ) : (
                     <p className="flex gap-4 text-[0.8125rem] leading-6 text-char-muted">
-                      <span className={cn('tabular-nums', hidden)}>{clock(at)}</span>길이 보이기 시작해요
+                      <span className={cn('tabular-nums', hidden)}>{clock(at)}</span>동트는 시각
                     </p>
                   )}
                 </li>
@@ -75,7 +75,7 @@ export function MorningLine({ stay, night, today, onNight, heading: Heading = 'h
             <span aria-hidden="true" className="absolute top-0 left-0 h-[clamp(10.5rem,26vw,21.5rem)] w-px bg-[linear-gradient(to_bottom,rgb(236_238_235/.3),var(--ink))]" />
             <div className="flex flex-wrap items-end justify-between gap-x-16 gap-y-8">
               <div>
-                <p className={cn('text-body', hidden)}>{dayLabel(day)} 해 뜨는 시각</p>
+                <p className={cn('text-body', hidden)}>{dayLabel(day)} 일출</p>
                 <p aria-live="polite" className={cn(bigNumber, 'mt-3 -ml-[.05em] text-[clamp(5.25rem,19vw,15rem)] leading-[.86]', hidden)}>{clock(sunrise)}</p>
               </div>
               <div className="max-w-xs pb-2">
@@ -103,7 +103,7 @@ function WalkRow({ plan: { walk, leave, dark }, night, hidden, on, onSee }: { pl
         <span className="block text-[1.125rem] leading-6 font-medium">{walk.name}</span>
         <span className="mt-1 block text-[0.8125rem] leading-[1.7] text-char-muted">
           걸어서 {walk.minutes}분, {walk.slope}
-          <span className={cn('block', hidden)}>{dark ? '손전등을 챙기세요' : '손전등 없이 걸어요'}</span>
+          <span className={cn('block', hidden)}>{dark ? '손전등 지참' : '동이 튼 뒤 출발'}</span>
         </span>
       </span>
       <Photo image={walk.image} alt="" sizes="88px" className="col-start-2 row-span-2 row-start-1 aspect-[4/5] w-full bg-char sm:col-start-3 sm:row-span-1 lg:hidden" />

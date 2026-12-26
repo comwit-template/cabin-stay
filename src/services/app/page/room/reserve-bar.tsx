@@ -16,13 +16,13 @@ export function ReserveBar({ room, pick }: { room: Room; pick: StayPick }) {
   const href = price ? `/reserve?in=${start}&out=${end}&room=${room.slug}&step=people` : '#dates'
   const action = (
     <Button asChild className="h-13 w-full px-6 text-body">
-      <Link href={href}>{price ? '예약하기' : start ? '나가는 날 고르기' : '날짜 고르기'}</Link>
+      <Link href={href}>{price ? '인원·옵션 선택' : start ? '퇴실일 선택' : '숙박일 선택'}</Link>
     </Button>
   )
   return (
     <>
       <aside aria-label="고른 날짜" className="hidden self-start border-t border-foreground pt-6 lg:sticky lg:top-24 lg:block">
-        <p className="text-label text-muted-foreground">하룻밤</p>
+        <p className="text-label text-muted-foreground">1박</p>
         <p className="mt-1 font-display text-[1.75rem] leading-tight font-light">{won(room.fromPrice)}<span className="text-label text-muted-foreground"> 부터</span></p>
         <dl className="mt-6 divide-y divide-border border-y border-border text-body">
           {([['입실', start], ['퇴실', end]] as const).map(([name, day]) => (
@@ -39,7 +39,7 @@ export function ReserveBar({ room, pick }: { room: Room; pick: StayPick }) {
       </aside>
       <div className="fixed inset-x-0 bottom-0 z-appbar flex items-center gap-4 border-t border-border bg-background px-5 pt-3 pb-[max(.75rem,env(safe-area-inset-bottom))] lg:hidden">
         <p className="min-w-0 flex-1 leading-tight">
-          <span className="block text-caption text-muted-foreground tabular-nums">{start ? `${shortDay(start)} – ${end ? `${shortDay(end)}, ${price?.nights}박` : ''}` : '하룻밤'}</span>
+          <span className="block text-caption text-muted-foreground tabular-nums">{start ? `${shortDay(start)} – ${end ? `${shortDay(end)}, ${price?.nights}박` : ''}` : '1박'}</span>
           <span className="text-title-md font-semibold whitespace-nowrap tabular-nums">{price ? won(price.total) : `${won(room.fromPrice)}부터`}</span>
         </p>
         <div className="w-40 shrink-0">{action}</div>

@@ -41,7 +41,7 @@ export default function Reserve() {
       name: guest.name.trim() ? undefined : '이름을 적어 주세요.',
       phone: phone.success ? undefined : '전화번호를 확인해 주세요.',
       answers: 'error' in read ? read.error : undefined,
-      agreed: guest.agreed ? undefined : '동의해야 신청할 수 있어요.',
+      agreed: guest.agreed ? undefined : '계속하려면 동의가 필요합니다.',
     }
     setErrors(found)
     const first = (['name', 'phone', 'answers', 'agreed'] as const).find((key) => found[key])

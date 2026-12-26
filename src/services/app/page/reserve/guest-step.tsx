@@ -1,5 +1,6 @@
 'use client'
 
+import { sampleSite } from '@/lib/site-mode'
 import { formatPhone } from '@/lib/booking'
 import { Checkbox } from '@/lib/components/ui/checkbox'
 import { Chip } from '@/lib/components/ui/chip'
@@ -18,17 +19,18 @@ export function GuestStep({ guest, questions, errors, onChange }: { guest: Guest
   const answer = (id: string, value: string) => onChange({ answers: { ...guest.answers, [id]: value } })
   return (
     <>
-      <h1 className={pageTitle}>누구 이름으로 할까요?</h1>
+      <h1 className={pageTitle}>예약자 정보</h1>
+      {sampleSite ? <p className="mt-3 text-body text-soft-foreground">예약 체험용 이름과 전화번호를 입력해 주세요. 실제 예약 접수나 결제는 없습니다.</p> : null}
       <div className="mt-8 max-w-xl space-y-7">
         <div className="grid gap-5 sm:grid-cols-2">
           <div id="guest-name">
             <TextField label="이름" required error={errors.name}>
-              <Input value={guest.name} maxLength={20} autoComplete="name" onChange={(event) => onChange({ name: event.target.value })} className="h-13 bg-card text-body" />
+              <Input value={guest.name} maxLength={20} autoComplete={sampleSite ? 'off' : 'name'} onChange={(event) => onChange({ name: event.target.value })} className="h-13 bg-card text-body" />
             </TextField>
           </div>
           <div id="guest-phone">
             <TextField label="전화번호" required error={errors.phone}>
-              <Input type="tel" inputMode="tel" autoComplete="tel" placeholder="010-0000-0000" value={guest.phone} onChange={(event) => onChange({ phone: formatPhone(event.target.value) })} className="h-13 bg-card text-body tabular-nums" />
+              <Input type="tel" inputMode="tel" autoComplete={sampleSite ? 'off' : 'tel'} placeholder="010-0000-0000" value={guest.phone} onChange={(event) => onChange({ phone: formatPhone(event.target.value) })} className="h-13 bg-card text-body tabular-nums" />
             </TextField>
           </div>
         </div>
@@ -56,15 +58,15 @@ export function GuestStep({ guest, questions, errors, onChange }: { guest: Guest
           )}
           {errors.answers ? <p role="alert" className="text-label text-destructive">{errors.answers}</p> : null}
         </div>
-        <TextField label="부탁할 말" helperText="아이와 함께 오거나 늦게 도착하는 것처럼 미리 알면 좋은 것을 적어 주세요.">
+        <TextField label="요청 사항" helperText="어린이 동반이나 늦은 입실 등 미리 알릴 내용이 있으면 적어 주세요.">
           <Textarea value={guest.memo} maxLength={300} onChange={(event) => onChange({ memo: event.target.value })} className="min-h-24 bg-card text-body" />
         </TextField>
         <div id="guest-agreed" className="border-t border-border pt-6">
           <Label className="flex min-h-11 items-center gap-3 text-body font-medium">
             <Checkbox checked={guest.agreed} onCheckedChange={(agreed) => onChange({ agreed: agreed === true })} className="size-5" />
-            개인정보 수집과 이용에 동의해요
+            개인정보 수집·이용에 동의합니다
           </Label>
-          <p className="mt-1 pl-8 text-label text-muted-foreground">이름과 전화번호, 적어 주신 내용을 예약을 확인하고 안내하는 데 쓰고, 묵고 가신 뒤 1년이 지나면 지워요. 동의하지 않으면 신청할 수 없어요.</p>
+          <p className="mt-1 pl-8 text-label text-muted-foreground">{sampleSite ? '입력한 정보는 이 브라우저에만 저장합니다. 실제 개인정보는 입력하지 마세요.' : '숙소는 예약 확인과 안내에 이름, 전화번호, 입력 내용을 사용하며 퇴실 1년 후 삭제합니다. 동의하지 않으면 예약을 신청할 수 없습니다.'}</p>
           {errors.agreed ? <p role="alert" className="mt-2 pl-8 text-label text-destructive">{errors.agreed}</p> : null}
         </div>
       </div>

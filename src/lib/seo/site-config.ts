@@ -2,7 +2,7 @@
 export const siteConfig = {
   name: "Dew Point",
   title: "Dew Point 듀포인트 | 숲속 오두막 세 채",
-  description: "전나무 숲의 검은 오두막 세 채. 묵을 밤을 고르면 다음 날 해 뜨는 시각과 산책을 나설 시각을 알려 드려요.",
+  description: "숲속 오두막 세 채의 전망과 숙박 요금을 비교하고, 입실 다음 날 일출과 산책 출발 시각을 확인할 수 있습니다.",
   /** 1200×630, public/og.png */
   ogImage: "/og.png",
   locale: "ko_KR",

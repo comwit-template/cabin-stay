@@ -94,3 +94,14 @@ export function arrivalNights(rooms: RoomNights[], today: Day): Night[] {
       : { day: night.day, price: 0, state: 'booked' }
   })
 }
+
+/** 입실 가능한 객실별 최소 숙박 총액. 가장 짧은 일정 안에서 최저가를 고른다. */
+export function arrivalOffers(rooms: (RoomNights & { id: string })[], start: Day, today: Day) {
+  const offers = rooms.flatMap(({ id, rule, nights }) => {
+    const range = { start, end: addDays(start, rule.minNights) }
+    if (rangeProblem(rule, nights, range, today)) return []
+    const { total } = quote(rule, nights, range, rule.basePeople)
+    return [{ id, ...range, count: rule.minNights, total, people: rule.basePeople }]
+  })
+  return offers.sort((a, b) => a.count - b.count || a.total - b.total)
+}

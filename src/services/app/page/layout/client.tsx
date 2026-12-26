@@ -11,7 +11,7 @@ export function AppLayoutClient({ children }: { children: React.ReactNode }) {
   if (!stay.view.data)
     return (
       <main className="grid min-h-dvh place-items-center px-6 text-center">
-        <h1 className="font-display text-title-lg">아직 숙소 정보를 넣지 않았어요.</h1>
+        <h1 className="font-display text-title-lg">현재 숙소 정보를 확인할 수 없습니다.</h1>
       </main>
     )
   return (

@@ -108,8 +108,8 @@ describe('같은 방을 두 번 예약할 수 없다', () => {
   })
   it('더한 것의 값은 서버가 다시 세고, 늦은 퇴실은 나가는 시각을 남긴다', async () => {
     const plain = await request('middle', 3, 5)
-    await expect(booking.create({ ...plain, extras: ['late'] })).rejects.toThrow('가격이 바뀌었어요')
-    await expect(booking.create({ ...plain, extras: ['없는 것'] })).rejects.toThrow('더하기가 바뀌었어요')
+    await expect(booking.create({ ...plain, extras: ['late'] })).rejects.toThrow('요금이 변경됐습니다')
+    await expect(booking.create({ ...plain, extras: ['없는 것'] })).rejects.toThrow('선택한 옵션을 이용할 수 없습니다')
     const made = await booking.create({ ...plain, extras: ['late'], total: plain.total + 40000 })
     expect(made.lines.at(-1)).toEqual({ label: '늦은 퇴실', amount: 40000 })
     expect(made.answers.at(-1)).toEqual({ label: '나가는 시각', value: '오후 2시' })
@@ -145,7 +145,7 @@ describe('서버가 규칙을 지킨다', () => {
     expect(await context.db!.select().from(bookings)).toHaveLength(0)
   })
   it('손님이 보낸 값을 믿지 않고, 동의와 필수 질문을 확인한다', async () => {
-    await expect(book('small', 3, 4, { total: 1000 })).rejects.toThrow('가격이 바뀌었어요')
+    await expect(book('small', 3, 4, { total: 1000 })).rejects.toThrow('요금이 변경됐습니다')
     await expect(book('small', 3, 4, { agreed: false as true })).rejects.toThrow('동의')
     await expect(book('small', 3, 4, { answers: {} })).rejects.toThrow('답해 주세요')
     await expect(book('small', 3, 4, { phone: '1234' })).rejects.toThrow('전화번호')

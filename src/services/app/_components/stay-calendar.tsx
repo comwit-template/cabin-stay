@@ -121,7 +121,7 @@ function DayCell({ day, column, night, past, leaving, enabled, dimmed, value, on
   const open = night?.state === 'open'
   const full = !past && night !== undefined && !open
   // 찬 밤이라도 그날 아침에 나갈 수는 있다.
-  const note = past || !night ? '' : day === end ? '나감' : day === start ? '들어옴' : leaving && !open ? '나가는 날' : nightNote(night)
+  const note = past || !night ? '' : day === end ? '퇴실' : day === start ? '입실' : leaving && !open ? '퇴실만' : nightNote(night)
   return (
     <button
       type="button"
@@ -130,7 +130,7 @@ function DayCell({ day, column, night, past, leaving, enabled, dimmed, value, on
       aria-pressed={edge}
       onClick={() => onPick(day)}
       style={column ? { gridColumnStart: column } : undefined}
-      aria-label={[dayLabel(day), leaving && !open ? '나가는 날로 고를 수 있어요' : open ? `1박 ${won(night.price)}` : full ? note : ''].filter(Boolean).join(', ')}
+      aria-label={[dayLabel(day), leaving && !open ? '퇴실일로 선택 가능' : open ? `1박 ${won(night.price)}` : full ? note : ''].filter(Boolean).join(', ')}
       className={cn(
         'relative flex h-[4.25rem] flex-col items-center justify-start pt-1 text-center transition-colors duration-fast outline-none disabled:cursor-default',
         focusRing,
